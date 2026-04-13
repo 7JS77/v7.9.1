@@ -1,0 +1,33 @@
+# docker-compose.yml — Local development with Docker
+# Usage: docker compose up --build
+#
+# For production, use the Dockerfile directly or the render.yaml / vercel.json configs.
+
+version: '3.9'
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_APP_URL: http://localhost:3000
+    ports:
+      - '3000:3000'
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_APP_URL=http://localhost:3000
+      # Override with your actual keys — or use a .env file:
+      # docker compose --env-file .env.local up
+      - TWELVE_DATA_API_KEY=${TWELVE_DATA_API_KEY:-}
+      - METALPRICE_API_KEY=${METALPRICE_API_KEY:-}
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+      - CONTACT_EMAIL=${CONTACT_EMAIL:-office@aurexon.at}
+      - INQUIRY_EMAIL=${INQUIRY_EMAIL:-office@aurexon.at}
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:3000/api/health']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped

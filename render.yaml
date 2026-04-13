@@ -1,0 +1,29 @@
+# render.yaml — Self-hosted deployment on Render.com
+# Docs: https://render.com/docs/infrastructure-as-code
+
+services:
+  - type: web
+    name: aurexon-gmbh
+    runtime: node
+    region: frankfurt
+    plan: starter
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_PUBLIC_APP_URL
+        value: https://aurexon.at
+      - key: CONTACT_EMAIL
+        value: office@aurexon.at
+      - key: INQUIRY_EMAIL
+        value: office@aurexon.at
+      # Secret values — set manually in Render dashboard (sync: false = not in YAML)
+      - key: TWELVE_DATA_API_KEY
+        sync: false
+      - key: METALPRICE_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
